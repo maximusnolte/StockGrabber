@@ -1,8 +1,7 @@
-import random
-from time import sleep
+
 from datetime import datetime
 import pandas as pd
-import requests
+
 import re as regex
 from pathlib import Path
 from colorama import Fore, Style, init
@@ -11,32 +10,6 @@ from colorama import Fore, Style, init
             #f"/charttooldata/"
             #f"{ISIN}?timeRange=Maximum&exchangeId=2779&exchangeCode=TGT"
             #f"&currencyId=814")
-
-headers = {
-    # Diese Header sind oft hilfreich, weil manche Backends auf "Browser-ähnliche" Requests bestehen
-    "User-Agent": "Mozilla/5.0",
-    "Accept": "application/json",
-    "Origin": "https://wertpapiere.ing.de",
-    "Referer": "https://wertpapiere.ing.de/",
-}
-
-def random_sleep(min_seconds=1, max_seconds=3):
-    """Fügt eine zufällige Pause zwischen den Requests ein, um die Serverlast zu reduzieren."""
-    sleep_time = random.uniform(min_seconds, max_seconds)
-    print(f"Sleeping for {sleep_time:.2f} seconds...", end=" ")
-    sleep(sleep_time)
-    print(Fore.GREEN +"     ...Done" + Fore.RESET)
-
-def fetch_data(url):
-    try:
-        print(f"{Fore.YELLOW}Fetching data from {url}...{Fore.RESET}", end=" ")
-        response = requests.get(url, headers=headers, timeout=20)
-        response.raise_for_status()  # Überprüft, ob der Request erfolgreich war
-        print(Fore.GREEN +"     ...Done" + Fore.RESET)
-        return response.json()
-    except requests.exceptions.RequestException as e:
-        print(f"Fehler beim Abrufen der Daten: {e}")
-        return None
 
 def charttooldata_to_df(chart_json):
     print("Converting chart data to DataFrame...", end=" ")
@@ -128,11 +101,6 @@ def fetch_and_save_history(url_history, save_folder):
     else:
         return False
 
-def build_history_url(isin, time_range):
-    return (f"https://component-api.wertpapiere.ing.de/api/v1/charts"
-            f"/charttooldata/"
-            f"{isin}?timeRange={time_range}&exchangeId=2779&exchangeCode=TGT"
-            f"&currencyId=814")
 
 def grab_all_historys(isin, time_ranges, save_folder, random_sleep_min, random_sleep_max):
     fetched = False
@@ -148,8 +116,7 @@ def grab_all_historys(isin, time_ranges, save_folder, random_sleep_min, random_s
         print(f"Alle Historien für ISIN {Fore.CYAN}{isin}{Fore.RESET} sind bereits vorhanden und aktuell. Kein Abruf notwendig.")
         return True
 
-def build_data_url(isin, prefix):
-    return f"https://component-api.wertpapiere.ing.de/api/v1/share-ng/{prefix}/{isin}"
+
 
 def fetch_multiple_data(isin, prefixes, random_sleep_min, random_sleep_max):
     data = []
